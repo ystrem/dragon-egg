@@ -1,1 +1,48 @@
 @import "tailwindcss";
+
+@keyframes floatCombatUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 10px, 0) scale(0.85);
+  }
+  15% {
+    opacity: 1;
+    transform: translate3d(-50%, -6px, 0) scale(1.08);
+  }
+  75% {
+    opacity: 1;
+    transform: translate3d(-50%, -36px, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -58px, 0) scale(0.95);
+  }
+}
+
+@keyframes combatLogSlide {
+  0% {
+    opacity: 0;
+    transform: translate3d(12px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-float-combat {
+  animation: floatCombatUp 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-combat-log {
+  animation: combatLogSlide 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-combat,
+  .animate-combat-log {
+    animation-duration: 0.01ms !important;
+  }
+}

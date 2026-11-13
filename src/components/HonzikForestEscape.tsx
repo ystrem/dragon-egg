@@ -1,25 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { soundEngine } from '../audio/soundEngine';
-import { ArrowRight, Compass, ShieldAlert, Footprints } from 'lucide-react';
-import { HonzikDragonArt } from './art/HonzikDragonArt';
+import { Compass, ShieldAlert, Footprints } from 'lucide-react';
+import { ForestExplore3DScene } from './three/ForestExplore3DScene';
 
 interface HonzikForestEscapeProps {
   onComplete: () => void;
 }
 
 export const HonzikForestEscape: React.FC<HonzikForestEscapeProps> = ({ onComplete }) => {
-  const [distance, setDistance] = useState(1200); // 1200 meters total
-  const [steps, setSteps] = useState(0);
+  const [distance, setDistance] = useState(1200);
   const [activeLeg, setActiveLeg] = useState<'LEFT' | 'RIGHT'>('LEFT');
   const [isWalking, setIsWalking] = useState(false);
-  const [step3dTransform, setStep3dTransform] = useState('');
   const [isTrapped, setIsTrapped] = useState(false);
   const [trapTimer, setTrapTimer] = useState(30);
-  const [log, setLog] = useState<string>('Honzík se zvedl ze země a protáhl svůj dlouhý zelený krk. Červená šipka ukazuje cíl 1200 metrů.');
+  const [log, setLog] = useState<string>('Honzík se zvedl ze země a protáhl svůj dlouhý zelený krk. Červená 3D šipka ukazuje cíl 1200 metrů.');
+  const walkTimerRef = useRef<number | null>(null);
 
-  // Trapped by Šlahouny countdown logic
   useEffect(() => {
-    let timer: NodeJS.Timeout;
+    let timer: ReturnType<typeof setInterval>;
     if (isTrapped && trapTimer > 0) {
       timer = setInterval(() => {
         setTrapTimer((prev) => prev - 1);
@@ -40,19 +38,11 @@ export const HonzikForestEscape: React.FC<HonzikForestEscapeProps> = ({ onComple
     if (isTrapped) return;
     soundEngine.playHeavyStep(true);
 
-    // 3D Camera impact step tilt
     setIsWalking(true);
-    setStep3dTransform(
-      `perspective(1000px) rotateX(7deg) rotateY(${leg === 'LEFT' ? -5 : 5}deg) translateZ(25px) scale(1.03)`
-    );
-    setTimeout(() => {
-      setStep3dTransform('');
-      setIsWalking(false);
-    }, 220);
+    if (walkTimerRef.current) clearTimeout(walkTimerRef.current);
+    walkTimerRef.current = window.setTimeout(() => setIsWalking(false), 240);
 
-    // Random chance of stepping on Šlahouny (15%)
     const steppedOnTendril = Math.random() < 0.15 && distance > 100 && distance < 1100;
-
     if (steppedOnTendril) {
       setIsTrapped(true);
       setTrapTimer(30);
@@ -61,18 +51,16 @@ export const HonzikForestEscape: React.FC<HonzikForestEscapeProps> = ({ onComple
       return;
     }
 
-    const stepMeters = 20;
+    const stepMeters = 60;
     const newDist = Math.max(0, distance - stepMeters);
-    const newSteps = steps + 1;
     setDistance(newDist);
-    setSteps(newSteps);
     setActiveLeg(leg === 'LEFT' ? 'RIGHT' : 'LEFT');
 
     if (newDist === 0) {
       setLog('Honzík rozhrnul poslední husté stromy a vyšel z tichého lesa na louku plnou křovisek!');
       setTimeout(() => {
         onComplete();
-      }, 2000);
+      }, 1600);
     } else {
       setLog(`Honzík udělá obří dračí krok (${leg === 'LEFT' ? 'Levá' : 'Pravá'} tlapa, ${stepMeters}m). Zbývá ${newDist} metrů ke kraji lesa.`);
     }
@@ -81,7 +69,7 @@ export const HonzikForestEscape: React.FC<HonzikForestEscapeProps> = ({ onComple
   const handleWiggleFree = () => {
     if (!isTrapped) return;
     soundEngine.playClick();
-    const nextTimer = Math.max(0, trapTimer - 3);
+    const nextTimer = Math.max(0, trapTimer - 4);
     setTrapTimer(nextTimer);
     if (nextTimer === 0) {
       setIsTrapped(false);
@@ -90,81 +78,60 @@ export const HonzikForestEscape: React.FC<HonzikForestEscapeProps> = ({ onComple
     }
   };
 
-  // Red arrow scale increases as distance decreases
-  const arrowScale = Math.min(2.2, 1 + (360 - distance) / 200);
-
   return (
-    <div className="relative w-full h-full min-h-[550px] bg-[#050505] text-white flex flex-col justify-between p-6 font-sans select-none overflow-hidden">
-      {/* Ambient Magma Atmosphere Gradients */}
-      <div className="absolute top-[-100px] left-[-100px] w-[500px] h-[500px] bg-emerald-950/30 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-[-100px] right-[-100px] w-[600px] h-[600px] bg-red-900/15 rounded-full blur-[150px] pointer-events-none" />
+    <div className="relative w-full h-full min-h-[550px] bg-[#050505] text-white flex flex-col justify-between p-4 sm:p-6 font-sans select-none overflow-hidden">
+      {/* Fullscreen Three.js 3D Forest Stage */}
+      <div className="absolute inset-0 z-0">
+        <ForestExplore3DScene
+          hero="HONZIK"
+          progressRatio={(1200 - distance) / 1200}
+          isWalking={isWalking}
+          isTrapped={isTrapped}
+        />
+      </div>
 
       {/* Header Info */}
-      <div className="z-10 bg-black/40 backdrop-blur-xl border border-white/10 p-4 rounded-2xl flex items-center justify-between">
+      <div className="z-10 w-full max-w-3xl mx-auto bg-black/80 border border-white/15 p-4 rounded-2xl flex items-center justify-between">
         <div>
           <span className="text-[10px] text-emerald-400 font-mono uppercase tracking-widest font-bold">
             Hráč 2 • Dračí Obr Honzík (Tmavě Zelený)
           </span>
-          <h2 className="text-xl sm:text-2xl font-black text-white uppercase font-serif">
+          <h2 className="text-lg sm:text-2xl font-black text-white uppercase font-serif">
             Cesta z Praprapralesa na Louku
           </h2>
         </div>
 
-        <div className="flex items-center gap-2 bg-emerald-950/40 backdrop-blur-md px-4 py-2 rounded-xl border border-emerald-500/30">
-          <Compass className="w-5 h-5 text-emerald-400 animate-spin" />
+        <div className="flex items-center gap-2 bg-emerald-950/90 px-4 py-2 rounded-xl border border-emerald-500/40">
+          <Compass className="w-5 h-5 text-emerald-400" />
           <div className="flex flex-col text-right">
             <span className="text-[10px] text-zinc-400 font-mono">VZDÁLENOST</span>
-            <span className="text-lg font-black text-emerald-300 font-mono">{distance} m</span>
+            <span className="text-lg font-black text-emerald-300 font-mono tabular-nums">{distance} m</span>
           </div>
         </div>
       </div>
 
-      {/* Main Canvas / Art Box */}
-      <div
-        style={{ transform: step3dTransform, transition: 'transform 0.15s ease-out' }}
-        className="z-10 my-4 relative w-full max-w-3xl aspect-[16/8] bg-black/50 backdrop-blur-xl rounded-2xl border border-white/10 p-6 flex flex-col items-center justify-center shadow-2xl mx-auto overflow-hidden"
-      >
-        {/* Giant Green Dragon Honzík Vector Art */}
-        <div className="relative flex items-center justify-center">
-          <HonzikDragonArt size="xl" pose="neck_extend" isWalking={isWalking} activeLeg={activeLeg} />
-        </div>
-
-        {/* Dynamic Growing Red Arrow */}
-        <div className="mt-4 flex flex-col items-center gap-1">
-          <div
-            style={{ transform: `scale(${arrowScale})` }}
-            className="transition-transform duration-300 flex items-center justify-center text-red-500 drop-shadow-[0_0_15px_rgba(239,68,68,0.9)]"
+      {/* Šlahouny Trap Modal Overlay */}
+      {isTrapped && (
+        <div className="z-20 m-auto bg-red-950/95 border-2 border-red-500 rounded-2xl p-6 text-center max-w-md shadow-2xl">
+          <ShieldAlert className="w-12 h-12 text-red-400 mx-auto mb-2" />
+          <h3 className="text-xl font-black text-white uppercase font-serif">
+            UVĚZNĚN ŽIVÝMI SLAHOUNY!
+          </h3>
+          <p className="text-xs text-red-200 my-2">
+            Kořeny se omotaly kolem Honzíkových nohou. Zbývá {trapTimer}s.
+          </p>
+          <button
+            onClick={handleWiggleFree}
+            className="mt-2 px-8 py-3 bg-red-600 hover:bg-red-500 text-white font-black text-sm uppercase tracking-widest rounded-xl border border-red-400 cursor-pointer"
           >
-            <ArrowRight className="w-10 h-10" />
-          </div>
-          <span className="text-[10px] font-mono text-red-400 uppercase tracking-widest font-bold">
-            Červená Šipka ({distance} m)
-          </span>
+            SLAHOUNY! (TRHEJ SE!)
+          </button>
         </div>
+      )}
 
-        {/* Šlahouny Trap Warning Overlay */}
-        {isTrapped && (
-          <div className="absolute inset-0 bg-red-950/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center animate-pulse z-20">
-            <ShieldAlert className="w-16 h-16 text-red-500 mb-2 animate-bounce" />
-            <h3 className="text-2xl font-black text-white uppercase font-serif">
-              UVĚZNĚN ŽIVÝMI SLAHOUNY!
-            </h3>
-            <p className="text-xs text-red-200 max-w-md my-2">
-              Kořeny se omotaly kolem Honzíkových nohou. Zbývá {trapTimer}s. Zběsile mačkej tlačítko pro rychlé osvobození!
-            </p>
-            <button
-              onClick={handleWiggleFree}
-              className="mt-3 px-8 py-3 bg-red-600 hover:bg-red-500 text-white font-black text-sm uppercase tracking-widest rounded-xl shadow-2xl border border-red-400 animate-pulse"
-            >
-              SLAHOUNY! (TRHEJ SE!)
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Controls Footer - Dragon walks like Pavlík! */}
+      {/* Controls Footer */}
       <div className="z-10 w-full max-w-3xl mx-auto space-y-3">
-        <div className="bg-black/40 backdrop-blur-xl border border-white/10 p-3 rounded-xl text-center text-xs font-mono text-emerald-300">
+        <div className="bg-black/85 border border-white/15 p-3 rounded-xl text-center text-xs font-mono text-emerald-300">
           {log}
         </div>
 
@@ -172,27 +139,27 @@ export const HonzikForestEscape: React.FC<HonzikForestEscapeProps> = ({ onComple
           <button
             onClick={() => handleTakeStep('LEFT')}
             disabled={isTrapped || distance === 0}
-            className={`py-4 rounded-xl font-black text-xs sm:text-sm uppercase tracking-widest transition flex items-center justify-center gap-2 border ${
+            className={`py-4 rounded-xl font-black text-xs sm:text-sm uppercase tracking-widest transition flex items-center justify-center gap-2 border cursor-pointer ${
               activeLeg === 'LEFT'
-                ? 'bg-emerald-600 text-white border-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.5)] scale-[1.02]'
-                : 'bg-emerald-950/40 text-emerald-300 border-emerald-800 hover:bg-emerald-900/60'
+                ? 'bg-emerald-600 text-white border-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.5)]'
+                : 'bg-black/80 text-emerald-300 border-emerald-800 hover:bg-emerald-950'
             }`}
           >
             <Footprints className="w-5 h-5" />
-            <span>KROK LEVOU TLAPOU (20M)</span>
+            <span>KROK LEVOU TLAPOU (60M)</span>
           </button>
 
           <button
             onClick={() => handleTakeStep('RIGHT')}
             disabled={isTrapped || distance === 0}
-            className={`py-4 rounded-xl font-black text-xs sm:text-sm uppercase tracking-widest transition flex items-center justify-center gap-2 border ${
+            className={`py-4 rounded-xl font-black text-xs sm:text-sm uppercase tracking-widest transition flex items-center justify-center gap-2 border cursor-pointer ${
               activeLeg === 'RIGHT'
-                ? 'bg-emerald-600 text-white border-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.5)] scale-[1.02]'
-                : 'bg-emerald-950/40 text-emerald-300 border-emerald-800 hover:bg-emerald-900/60'
+                ? 'bg-emerald-600 text-white border-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.5)]'
+                : 'bg-black/80 text-emerald-300 border-emerald-800 hover:bg-emerald-950'
             }`}
           >
             <Footprints className="w-5 h-5 rotate-180" />
-            <span>KROK PRAVOU TLAPOU (20M)</span>
+            <span>KROK PRAVOU TLAPOU (60M)</span>
           </button>
         </div>
       </div>

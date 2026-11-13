@@ -29,6 +29,7 @@ import { OskuterDungeonEscape } from './components/OskuterDungeonEscape';
 import { CourtyardStealthFlight } from './components/CourtyardStealthFlight';
 import { DragonAllianceNarration } from './components/DragonAllianceNarration';
 import { NetheurPortalEpilogue } from './components/NetheurPortalEpilogue';
+import { Character3DViewer } from './components/three/Character3DViewer';
 
 import { Sliders, Pause } from 'lucide-react';
 
@@ -106,7 +107,11 @@ export default function App() {
       // I: ZPĚT (Back to Main Menu)
       else if (key === 'I') {
         soundEngine.playClick();
-        if (gameState === 'SYSTEM_MENU' || gameState === 'LOBBY_CUSTOMIZE') {
+        if (
+          gameState === 'SYSTEM_MENU' ||
+          gameState === 'LOBBY_CUSTOMIZE' ||
+          gameState === 'WORLD_3D_SHOWCASE'
+        ) {
           setGameState('MAIN_MENU');
         }
       }
@@ -155,9 +160,9 @@ export default function App() {
       <div className="absolute bottom-[-100px] right-[-100px] w-[600px] h-[600px] bg-orange-900/10 rounded-full blur-[150px] pointer-events-none z-0" />
 
       {/* Top Header Bar */}
-      <header className="bg-black/40 backdrop-blur-md border-b border-white/10 px-4 py-2.5 flex items-center justify-between text-xs z-50">
+      <header className="bg-black/85 border-b border-white/10 px-4 py-2.5 flex items-center justify-between text-xs z-50">
         <div className="flex items-center gap-3">
-          <span className="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse shadow-[0_0_10px_rgba(239,68,68,0.8)]" />
+          <span className="w-2.5 h-2.5 rounded-full bg-red-600 shadow-[0_0_8px_rgba(239,68,68,0.7)]" />
           <h1 className="font-extrabold tracking-wider uppercase text-white font-serif">
             Dragon <span className="text-red-500 drop-shadow-[0_0_8px_rgba(239,68,68,0.5)]">egg</span>
           </h1>
@@ -227,6 +232,16 @@ export default function App() {
             onStart={() => setGameState('LOBBY_CUSTOMIZE')}
             onSystem={() => setGameState('SYSTEM_MENU')}
             onReplayCutscene={() => setGameState('INTRO_CUTSCENE')}
+            onOpen3DShowcase={() => setGameState('WORLD_3D_SHOWCASE')}
+          />
+        )}
+
+        {/* 3D WORLD & CHARACTER SHOWCASE */}
+        {gameState === 'WORLD_3D_SHOWCASE' && (
+          <Character3DViewer
+            pavlikCustom={pavlikCustom}
+            mode="fullscreen"
+            onBack={() => setGameState('MAIN_MENU')}
           />
         )}
 
@@ -355,6 +370,7 @@ export default function App() {
         {/* COURTYARD STEALTH & FLIGHT */}
         {gameState === 'COURTYARD_STEALTH_FLIGHT' && (
           <CourtyardStealthFlight
+            pavlikCustom={pavlikCustom}
             onFlightSuccess={() => setGameState('DRAGON_ALLIANCE_NARRATION')}
           />
         )}
@@ -371,6 +387,7 @@ export default function App() {
         {/* NETHEUR PORTAL EPILOGUE */}
         {gameState === 'NETHEUR_PORTAL_EPILOGUE' && (
           <NetheurPortalEpilogue
+            pavlikCustom={pavlikCustom}
             onReturnToMainMenu={() => setGameState('MAIN_MENU')}
           />
         )}

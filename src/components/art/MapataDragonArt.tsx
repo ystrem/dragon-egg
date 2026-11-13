@@ -34,22 +34,25 @@ export const MapataDragonArt: React.FC<MapataDragonArtProps> = ({
         className="w-full h-full relative z-10 filter drop-shadow-[0_15px_30px_rgba(0,0,0,0.95)]"
       >
         <defs>
-          {/* Volumetric Obsidian Scale Shading */}
           <linearGradient id="mapata-body-3d" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
-            <stop offset="0%" stopColor="#a1a1aa" />
-            <stop offset="25%" stopColor="#52525b" />
-            <stop offset="65%" stopColor="#18181b" />
-            <stop offset="100%" stopColor="#050505" />
+            <stop offset="0%" stopColor="#71717a" />
+            <stop offset="28%" stopColor="#27272a" />
+            <stop offset="72%" stopColor="#121216" />
+            <stop offset="100%" stopColor="#050507" />
           </linearGradient>
 
-          {/* Bioluminescent Neon Purple Rim Lighting for Dark Environments */}
+          <linearGradient id="mapata-wing-mem" x1="0.5" y1="0" x2="0.5" y2="1">
+            <stop offset="0%" stopColor="#4c1d95" />
+            <stop offset="55%" stopColor="#1e1b4b" />
+            <stop offset="100%" stopColor="#09090b" />
+          </linearGradient>
+
           <linearGradient id="mapata-rim-purple" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#e9d5ff" />
-            <stop offset="40%" stopColor="#c084fc" />
+            <stop offset="0%" stopColor="#f3e8ff" />
+            <stop offset="45%" stopColor="#c084fc" />
             <stop offset="100%" stopColor="#7e22ce" stopOpacity="0" />
           </linearGradient>
 
-          {/* Luminous Purple Venom Radial Glow */}
           <radialGradient id="venom-glow-3d" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="#ffffff" />
             <stop offset="35%" stopColor="#e9d5ff" />
@@ -58,181 +61,161 @@ export const MapataDragonArt: React.FC<MapataDragonArtProps> = ({
             <stop offset="100%" stopColor="#3b0764" stopOpacity="0" />
           </radialGradient>
 
-          {/* Iconic Piercing White Eye Radial Specular */}
-          <radialGradient id="mapata-white-eye-3d" cx="35%" cy="35%" r="65%">
+          <radialGradient id="mapata-white-eye-3d" cx="40%" cy="40%" r="65%">
             <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="60%" stopColor="#f4f4f5" />
-            <stop offset="90%" stopColor="#a1a1aa" />
-            <stop offset="100%" stopColor="#52525b" />
+            <stop offset="70%" stopColor="#f4f4f5" />
+            <stop offset="100%" stopColor="#d4d4d8" />
           </radialGradient>
 
-          {/* High Detail Scale Bump Map Pattern */}
           <pattern id="mapata-scales-pat" width="10" height="10" patternUnits="userSpaceOnUse">
-            <path d="M 0 5 Q 5 0 10 5 Q 5 10 0 5 Z" fill="none" stroke="#a1a1aa" strokeWidth="0.6" strokeOpacity="0.3" />
+            <path d="M 0 5 Q 5 0 10 5 Q 5 10 0 5 Z" fill="none" stroke="#a1a1aa" strokeWidth="0.65" strokeOpacity="0.28" />
           </pattern>
         </defs>
 
-        {/* Dynamic Shadow Base */}
-        <ellipse cx="120" cy="215" rx="70" ry="10" fill="#000000" opacity="0.85" />
+        {/* Ground Contact Shadow */}
+        <ellipse cx="118" cy="218" rx="68" ry="9" fill="#000000" opacity="0.85" />
 
-        {/* Floating Venom Particles & Dark Energy Spores */}
-        <g className="animate-pulse">
-          <circle cx="30" cy="90" r="3" fill="#c084fc" opacity="0.8" />
-          <circle cx="45" cy="50" r="2" fill="#e9d5ff" opacity="0.9" />
-          <circle cx="195" cy="65" r="2.5" fill="#c084fc" opacity="0.85" />
-          <circle cx="210" cy="110" r="1.8" fill="#e9d5ff" opacity="0.7" />
-          <circle cx="70" cy="30" r="3.5" fill="#a855f7" opacity="0.9" />
+        {/* Subtle Bioluminescent Venom Spores */}
+        <g opacity="0.85">
+          <circle cx="28" cy="96" r="2.4" fill="#c084fc" />
+          <circle cx="48" cy="48" r="2" fill="#e9d5ff" />
+          <circle cx="198" cy="64" r="2.5" fill="#c084fc" />
+          <circle cx="72" cy="26" r="2.8" fill="#a855f7" />
         </g>
 
-        {/* Leathery Obsidian Wings with Rim Light & Web Ribs */}
-        <g className={pose === 'flying' ? 'animate-pulse' : ''}>
+        {/* 3-Fingered Scalloped Bat-Dragon Wings */}
+        <g className={pose === 'flying' ? 'scale-105 origin-center transition-transform duration-300' : ''}>
+          {/* Left Wing */}
           <path
-            d="M 120 110 C 60 15, 10 25, 0 75 C 40 82, 80 110, 110 130 Z"
-            fill="url(#mapata-body-3d)"
-            stroke="#a1a1aa"
-            strokeWidth="3.5"
+            d="M 110 120 L 66 54 L 4 38 Q 22 68 12 96 Q 36 88 52 108 Q 74 96 86 122 Q 98 112 108 134 Z"
+            fill="url(#mapata-wing-mem)"
+            stroke="#27272a"
+            strokeWidth="3"
           />
-          {/* Bioluminescent Wing Rim Edge Highlight */}
-          <path d="M 120 110 C 60 15, 10 25, 0 75" stroke="url(#mapata-rim-purple)" strokeWidth="3" />
-          {/* Wing Finger Ribs */}
-          <path d="M 120 110 Q 50 45 10 77 M 120 110 Q 75 70 42 80" stroke="#c084fc" strokeWidth="1.5" strokeOpacity="0.7" />
+          <path d="M 110 120 L 66 54 L 4 38" stroke="url(#mapata-rim-purple)" strokeWidth="2.8" strokeLinecap="round" />
+          <path d="M 66 54 L 12 96 M 66 54 L 52 108 M 66 54 L 86 122" stroke="#52525b" strokeWidth="2.2" />
+          <polygon points="66,54 62,42 71,49" fill="#e9d5ff" />
 
+          {/* Right Wing */}
           <path
-            d="M 120 110 C 180 15, 230 25, 240 75 C 200 82, 160 110, 130 130 Z"
-            fill="url(#mapata-body-3d)"
-            stroke="#a1a1aa"
-            strokeWidth="3.5"
+            d="M 130 120 L 174 54 L 236 38 Q 218 68 228 96 Q 204 88 188 108 Q 166 96 154 122 Q 142 112 132 134 Z"
+            fill="url(#mapata-wing-mem)"
+            stroke="#27272a"
+            strokeWidth="3"
           />
-          {/* Right Wing Rim Highlight */}
-          <path d="M 120 110 C 180 15, 230 25, 240 75" stroke="url(#mapata-rim-purple)" strokeWidth="3" />
-          <path d="M 120 110 Q 190 45 230 77 M 120 110 Q 165 70 198 80" stroke="#c084fc" strokeWidth="1.5" strokeOpacity="0.7" />
+          <path d="M 130 120 L 174 54 L 236 38" stroke="url(#mapata-rim-purple)" strokeWidth="2.8" strokeLinecap="round" />
+          <path d="M 174 54 L 228 96 M 174 54 L 188 108 M 174 54 L 154 122" stroke="#52525b" strokeWidth="2.2" />
+          <polygon points="174,54 178,42 169,49" fill="#e9d5ff" />
         </g>
 
-        {/* Main Muscular Obsidian Body */}
+        {/* Muscular Armored Obsidian Torso */}
         <path
-          d="M 75 120 C 50 160, 60 210, 120 210 C 180 210, 190 160, 165 120 Z"
+          d="M 78 124 C 58 158, 66 208, 120 208 C 174 208, 182 158, 162 124 Q 120 112 78 124 Z"
           fill="url(#mapata-body-3d)"
-          stroke="#52525b"
-          strokeWidth="4"
+          stroke="#3f3f46"
+          strokeWidth="3.5"
         />
         <path
-          d="M 75 120 C 50 160, 60 210, 120 210 C 180 210, 190 160, 165 120 Z"
+          d="M 78 124 C 58 158, 66 208, 120 208 C 174 208, 182 158, 162 124 Q 120 112 78 124 Z"
           fill="url(#mapata-scales-pat)"
         />
 
-        {/* Powerful 3D Muscular Obsidian Dragon Legs & Sharp Claws */}
+        {/* Digitigrade Muscular Legs & Sharp Talons */}
         <g id="mapata-3d-dragon-legs">
-          {/* Left Leg Assembly */}
-          <g transform={isWalking && activeLeg === 'LEFT' ? 'translate(-8, -12) rotate(-8 75 170)' : 'translate(0, 0)'} className="transition-transform duration-200">
-            {/* Left Thigh Muscle */}
-            <path
-              d="M 72 155 Q 46 175 62 205 Q 88 210 85 180 Z"
-              fill="url(#mapata-body-3d)"
-              stroke="#52525b"
-              strokeWidth="3"
-            />
-            {/* Left Knee Purple Rim */}
-            <path d="M 58 172 Q 70 180 66 195" stroke="url(#mapata-rim-purple)" strokeWidth="2.5" />
-            {/* Left Foot Paw & Sharp Obsidian Claws */}
-            <path
-              d="M 48 204 Q 62 200 78 204 L 82 214 Q 58 220 44 212 Z"
-              fill="#27272a"
-              stroke="#09090b"
-              strokeWidth="2.5"
-            />
-            {/* 3 Silver Claws */}
-            <polygon points="42,210 32,214 46,216" fill="#e9d5ff" stroke="#52525b" strokeWidth="1.5" />
-            <polygon points="54,214 48,222 58,218" fill="#e9d5ff" stroke="#52525b" strokeWidth="1.5" />
-            <polygon points="68,214 66,223 74,216" fill="#e9d5ff" stroke="#52525b" strokeWidth="1.5" />
+          <g transform={isWalking && activeLeg === 'LEFT' ? 'translate(-7, -10) rotate(-7 75 170)' : 'translate(0, 0)'} className="transition-transform duration-200">
+            <path d="M 74 150 Q 48 174 62 204 Q 86 208 86 176 Z" fill="url(#mapata-body-3d)" stroke="#3f3f46" strokeWidth="2.8" />
+            <path d="M 58 172 Q 70 180 66 196" stroke="url(#mapata-rim-purple)" strokeWidth="2.2" />
+            <path d="M 48 203 Q 64 198 80 203 L 83 214 Q 58 220 44 212 Z" fill="#18181b" stroke="#09090b" strokeWidth="2.5" />
+            <polygon points="43,210 31,216 47,216" fill="#e9d5ff" stroke="#27272a" strokeWidth="1.2" />
+            <polygon points="56,214 49,224 60,218" fill="#e9d5ff" stroke="#27272a" strokeWidth="1.2" />
+            <polygon points="69,214 67,224 75,216" fill="#e9d5ff" stroke="#27272a" strokeWidth="1.2" />
           </g>
 
-          {/* Right Leg Assembly */}
-          <g transform={isWalking && activeLeg === 'RIGHT' ? 'translate(8, -12) rotate(8 165 170)' : 'translate(0, 0)'} className="transition-transform duration-200">
-            {/* Right Thigh Muscle */}
-            <path
-              d="M 168 155 Q 194 175 178 205 Q 152 210 155 180 Z"
-              fill="url(#mapata-body-3d)"
-              stroke="#52525b"
-              strokeWidth="3"
-            />
-            {/* Right Knee Purple Rim */}
-            <path d="M 182 172 Q 170 180 174 195" stroke="url(#mapata-rim-purple)" strokeWidth="2.5" />
-            {/* Right Foot Paw & Sharp Obsidian Claws */}
-            <path
-              d="M 192 204 Q 178 200 162 204 L 158 214 Q 182 220 196 212 Z"
-              fill="#27272a"
-              stroke="#09090b"
-              strokeWidth="2.5"
-            />
-            {/* 3 Silver Claws */}
-            <polygon points="198,210 208,214 194,216" fill="#e9d5ff" stroke="#52525b" strokeWidth="1.5" />
-            <polygon points="186,214 192,222 182,218" fill="#e9d5ff" stroke="#52525b" strokeWidth="1.5" />
-            <polygon points="172,214 174,223 166,216" fill="#e9d5ff" stroke="#52525b" strokeWidth="1.5" />
+          <g transform={isWalking && activeLeg === 'RIGHT' ? 'translate(7, -10) rotate(7 165 170)' : 'translate(0, 0)'} className="transition-transform duration-200">
+            <path d="M 166 150 Q 192 174 178 204 Q 154 208 154 176 Z" fill="url(#mapata-body-3d)" stroke="#3f3f46" strokeWidth="2.8" />
+            <path d="M 182 172 Q 170 180 174 196" stroke="url(#mapata-rim-purple)" strokeWidth="2.2" />
+            <path d="M 192 203 Q 176 198 160 203 L 157 214 Q 182 220 196 212 Z" fill="#18181b" stroke="#09090b" strokeWidth="2.5" />
+            <polygon points="197,210 209,216 193,216" fill="#e9d5ff" stroke="#27272a" strokeWidth="1.2" />
+            <polygon points="184,214 191,224 180,218" fill="#e9d5ff" stroke="#27272a" strokeWidth="1.2" />
+            <polygon points="171,214 173,224 165,216" fill="#e9d5ff" stroke="#27272a" strokeWidth="1.2" />
           </g>
         </g>
 
-        {/* Glowing Venom Veins along Torso */}
-        <path d="M 120 135 L 120 200 M 100 150 L 120 165 M 140 150 L 120 165" stroke="#c084fc" strokeWidth="2" strokeOpacity="0.8" className="animate-pulse" />
+        {/* Armored Chest Plates & Purple Venom Veins */}
+        <path d="M 96 138 Q 120 150 144 138 M 92 158 Q 120 170 148 158 M 96 178 Q 120 190 144 178" stroke="#71717a" strokeWidth="2.2" strokeOpacity="0.65" />
+        <path d="M 120 130 L 120 196 M 102 146 L 120 162 M 138 146 L 120 162" stroke="#c084fc" strokeWidth="2.2" strokeOpacity="0.85" />
 
-        {/* Chest Plate Specular Ridges */}
-        <path d="M 95 140 Q 120 155 145 140 M 90 165 Q 120 180 150 165 M 95 190 Q 120 200 145 190" stroke="#e4e4e7" strokeWidth="2" strokeOpacity="0.6" />
-
-        {/* 3D Segmented Scorpion Tail Arching Overhead */}
+        {/* Armored Segmented Scorpion Tail Arching Overhead */}
         <path
-          d="M 160 180 Q 225 165 212 95 Q 200 35 140 28 Q 110 22 98 38"
+          d="M 156 178 Q 224 162 212 92 Q 200 32 140 24 Q 112 20 98 36"
           stroke="url(#mapata-body-3d)"
-          strokeWidth="16"
+          strokeWidth="15"
           fill="none"
           strokeLinecap="round"
         />
-        {/* Tail Segment Rim Outline */}
         <path
-          d="M 160 180 Q 225 165 212 95 Q 200 35 140 28 Q 110 22 98 38"
+          d="M 156 178 Q 224 162 212 92 Q 200 32 140 24 Q 112 20 98 36"
           stroke="url(#mapata-rim-purple)"
-          strokeWidth="3"
+          strokeWidth="2.8"
           fill="none"
         />
-        {/* Tail Segment Rings */}
-        <path d="M 175 160 L 195 170 M 205 125 L 218 115 M 185 55 L 195 42 M 130 28 L 132 40" stroke="#d8b4fe" strokeWidth="3.5" />
+        <path d="M 176 156 L 194 166 M 205 122 L 218 112 M 184 52 L 194 38 M 130 24 L 132 36" stroke="#d8b4fe" strokeWidth="3" />
 
-        {/* Venomous Stinger Tip with Radiant Glow & Dripping Venom Drop */}
-        <path d="M 98 38 L 80 44 L 95 24 Z" fill="#e9d5ff" stroke="#7e22ce" strokeWidth="3" />
-        <circle cx="88" cy="36" r="16" fill="url(#venom-glow-3d)" className="animate-pulse" />
-        <circle cx="76" cy="52" r="3" fill="#f5d0fe" className="animate-ping" />
-        <path d="M 76 52 Q 74 65 72 75" stroke="#c084fc" strokeWidth="2" strokeDasharray="3 2" className="animate-pulse" />
+        {/* Venom Bulb & Curved Scorpion Stinger (Bodec) */}
+        <circle cx="96" cy="36" r="14" fill="url(#venom-glow-3d)" />
+        <path d="M 100 35 Q 84 30 74 44 Q 88 42 98 40 Z" fill="#f3e8ff" stroke="#7e22ce" strokeWidth="2" />
+        <circle cx="74" cy="48" r="2.6" fill="#f5d0fe" />
 
-        {/* Muscular Serpent Neck with Bioluminescent Backspine */}
+        {/* Sinuous Muscular Neck & Dorsal Spikes */}
         <path
-          d="M 100 130 Q 88 80 105 60 C 125 60, 137 80, 135 130 Z"
+          d="M 102 130 Q 90 80 106 54 C 126 54, 136 82, 134 130 Z"
           fill="url(#mapata-body-3d)"
-          stroke="#52525b"
-          strokeWidth="4"
+          stroke="#3f3f46"
+          strokeWidth="3.5"
         />
-        <path d="M 92 110 Q 85 85 95 65" stroke="url(#mapata-rim-purple)" strokeWidth="4" />
+        <g fill="#7e22ce" stroke="#e9d5ff" strokeWidth="1.2">
+          <polygon points="97,66 84,60 95,75" />
+          <polygon points="94,88 80,82 92,98" />
+          <polygon points="95,110 81,105 93,120" />
+        </g>
 
-        {/* Head */}
+        {/* Sculpted Angular Dragon Head & Open Fanged Jaw */}
         <g>
-          {/* Snout with Horned Jawline */}
+          {/* Lower Jaw */}
           <path
-            d="M 105 60 Q 75 55 63 75 Q 95 85 125 75 Q 135 60 105 60 Z"
+            d="M 96 72 L 62 77 L 70 84 L 118 80 Z"
+            fill="#18181b"
+            stroke="#52525b"
+            strokeWidth="2.5"
+          />
+          {/* Razor Fangs */}
+          <polygon points="68,71 71,78 75,71" fill="#f4f4f5" />
+          <polygon points="79,72 82,78 86,72" fill="#f4f4f5" />
+
+          {/* Angular Upper Skull & Brow Crest */}
+          <path
+            d="M 106 48 L 80 54 L 54 66 L 62 73 L 106 72 L 132 62 Z"
             fill="url(#mapata-body-3d)"
             stroke="#71717a"
-            strokeWidth="3.5"
+            strokeWidth="3"
           />
+          <path d="M 88 57 L 58 67" stroke="#c084fc" strokeWidth="1.8" strokeOpacity="0.8" />
 
-          {/* Obsidian Crown Horns with Gloss Edge & Purple Specular Rim */}
-          <path d="M 120 62 Q 158 38 174 28 Q 146 48 125 60 Z" fill="#09090b" stroke="#e9d5ff" strokeWidth="2.5" />
-          <path d="M 124 60 Q 155 40 170 30" stroke="#ffffff" strokeWidth="2" strokeOpacity="0.8" />
+          {/* Swept Obsidian Horns */}
+          <path d="M 118 52 Q 158 26 178 14 Q 146 38 126 56 Z" fill="#09090b" stroke="#e9d5ff" strokeWidth="2.2" />
+          <path d="M 110 50 Q 142 22 158 10 Q 134 32 118 52 Z" fill="#18181b" stroke="#a855f7" strokeWidth="1.8" />
+          <polygon points="122,68 139,76 125,62" fill="#27272a" stroke="#c084fc" strokeWidth="1.5" />
 
-          <path d="M 112 60 Q 142 33 155 23 Q 133 45 118 58 Z" fill="#18181b" stroke="#c084fc" strokeWidth="2" />
-
-          {/* Iconic Luminous White Eyes with Slit Pupil & Intense Glow */}
-          <circle cx="100" cy="68" r="10" fill="url(#mapata-white-eye-3d)" stroke="#000" strokeWidth="2.5" />
-          <ellipse cx="100" cy="68" rx="2.5" ry="8" fill="#000000" />
-          <circle cx="97" cy="64" r="3" fill="#ffffff" />
-          
-          {/* Volumetric White Eye Glow Aura */}
-          <circle cx="100" cy="68" r="20" fill="#ffffff" opacity="0.3" className="animate-pulse" />
+          {/* Iconic Piercing White Almond Eye + Slit Pupil */}
+          <circle cx="96" cy="61" r="15" fill="#ffffff" opacity="0.28" />
+          <path
+            d="M 84 62 Q 96 53 108 60 Q 98 69 84 62 Z"
+            fill="url(#mapata-white-eye-3d)"
+            stroke="#000000"
+            strokeWidth="2.2"
+          />
+          <ellipse cx="96" cy="61" rx="2" ry="5.2" fill="#000000" />
+          <circle cx="94" cy="59" r="1.8" fill="#ffffff" />
         </g>
       </svg>
     </div>

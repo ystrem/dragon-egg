@@ -2,6 +2,7 @@ export type GameState =
   | 'INTRO_CUTSCENE'     // Scene 1 & 2: Kidnapping & Dragon Rage
   | 'INTRO_TEN_SECONDS'  // Scene 3: 10s dark silence with heartbeat
   | 'MAIN_MENU'          // Start & System & End
+  | 'WORLD_3D_SHOWCASE'  // Interactive 3D Character, Dragon & Weapon Viewer
   | 'SYSTEM_MENU'        // Volume, Brightness, Difficulty
   | 'LOBBY_CUSTOMIZE'    // 3 Player Lobby + Ninja Pavlik Customizer
   | 'ACT1_AWAKENING'     // Probuzení under Honzík's wing

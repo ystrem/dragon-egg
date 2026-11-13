@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
-import { PavlikCustomization, SuitColor, EyeColor, HairColor, WeaponName, PlayerSlot } from '../types';
+import { PavlikCustomization, SuitColor, EyeColor, HairColor, PlayerSlot, PlayerRole } from '../types';
 import { WEAPONS } from '../data/weapons';
 import { soundEngine } from '../audio/soundEngine';
-import { Shield, Sword, UserCheck, Bot, Sparkles, CheckCircle2, Play, Users } from 'lucide-react';
+import { Sword, UserCheck, Bot, Sparkles, Play, Users, Box } from 'lucide-react';
 import { NinjaPavlikArt } from './art/NinjaPavlikArt';
 import { MapataDragonArt } from './art/MapataDragonArt';
 import { OhnivakDragonArt } from './art/OhnivakDragonArt';
+import { HonzikDragonArt } from './art/HonzikDragonArt';
+import { DragonIconGenerator } from './DragonIconGenerator';
+import { Character3DViewer } from './three/Character3DViewer';
 
 interface LobbyAndCustomizationProps {
   pavlikCustom: PavlikCustomization;
@@ -14,6 +17,8 @@ interface LobbyAndCustomizationProps {
   onBack: () => void;
 }
 
+type PreviewHero = 'PAVLIK' | 'MAPATA' | 'OHNIVAK' | 'HONZIK';
+
 export const LobbyAndCustomization: React.FC<LobbyAndCustomizationProps> = ({
   pavlikCustom,
   onUpdatePavlikCustom,
@@ -21,6 +26,13 @@ export const LobbyAndCustomization: React.FC<LobbyAndCustomizationProps> = ({
   onBack,
 }) => {
   const [activeTab, setActiveTab] = useState<'CUSTOMIZE' | 'LOBBY'>('CUSTOMIZE');
+  const [previewMode, setPreviewMode] = useState<'3D' | '2D'>('3D');
+  const [previewHero, setPreviewHero] = useState<PreviewHero>('PAVLIK');
+  const [appliedAvatars, setAppliedAvatars] = useState<Record<PlayerRole, string | null>>({
+    PAVLIK: null,
+    MAPATA: null,
+    OHNIVAK: null,
+  });
 
   // 3 Player Slots initialization
   const [slots, setSlots] = useState<PlayerSlot[]>([
@@ -28,6 +40,10 @@ export const LobbyAndCustomization: React.FC<LobbyAndCustomizationProps> = ({
     { role: 'MAPATA', name: 'Mapata (Černý drak)', isReady: true, isAi: true, health: 180, maxHealth: 180, energy: 100 },
     { role: 'OHNIVAK', name: 'Ohnivák (Rudý drak)', isReady: true, isAi: true, health: 220, maxHealth: 220, energy: 100 },
   ]);
+
+  const handleApplyAvatar = (role: PlayerRole, avatarUrl: string) => {
+    setAppliedAvatars((prev) => ({ ...prev, [role]: avatarUrl }));
+  };
 
   const selectedWeaponObj = WEAPONS.find((w) => w.name === pavlikCustom.weapon) || WEAPONS[0];
 
@@ -92,18 +108,107 @@ export const LobbyAndCustomization: React.FC<LobbyAndCustomizationProps> = ({
       {/* TAB 1: NINJA PAVLÍK CUSTOMIZER */}
       {activeTab === 'CUSTOMIZE' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start z-10">
-          {/* Left: Interactive Ninja Preview & Stats (Frosted Glass Panel) */}
-          <div className="lg:col-span-5 bg-black/40 backdrop-blur-xl border border-white/10 rounded-2xl p-6 flex flex-col items-center justify-center relative overflow-hidden">
-            <div className="text-center mb-4">
-              <span className="text-xs font-mono uppercase text-red-500 font-bold tracking-widest">
-                Lidský Hrdina
-              </span>
-              <h3 className="text-2xl font-black text-white">Ninja Pavlík</h3>
+          {/* Left: Interactive Hero Preview & Stats */}
+          <div className="lg:col-span-5 bg-zinc-950/90 border border-white/10 rounded-2xl p-6 flex flex-col items-center justify-center relative overflow-hidden">
+            <div className="w-full flex items-center justify-between mb-3">
+              <div>
+                <span className="text-xs font-mono uppercase text-red-500 font-bold tracking-widest">
+                  {previewHero === 'PAVLIK'
+                    ? 'Lidský Hrdina'
+                    : previewHero === 'MAPATA'
+                    ? 'Černý Drak'
+                    : previewHero === 'OHNIVAK'
+                    ? 'Rudý Drak'
+                    : 'Lesní Drak'}
+                </span>
+                <h3 className="text-2xl font-black text-white">
+                  {previewHero === 'PAVLIK'
+                    ? 'Ninja Pavlík'
+                    : previewHero === 'MAPATA'
+                    ? 'Mapata'
+                    : previewHero === 'OHNIVAK'
+                    ? 'Ohnivák'
+                    : 'Honzík'}
+                </h3>
+              </div>
+
+              <div className="flex items-center gap-1 bg-white/5 p-1 rounded-lg border border-white/10">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setPreviewMode('3D');
+                  }}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 transition cursor-pointer ${
+                    previewMode === '3D'
+                      ? 'bg-red-600 text-white'
+                      : 'text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  <Box className="w-3 h-3" />
+                  <span>3D</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setPreviewMode('2D');
+                  }}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer ${
+                    previewMode === '2D'
+                      ? 'bg-red-600 text-white'
+                      : 'text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  2D
+                </button>
+              </div>
             </div>
 
-            {/* Stylized Ninja Canvas Preview */}
-            <div className="relative w-48 h-56 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 flex items-center justify-center mb-6 shadow-2xl p-4">
-              <NinjaPavlikArt custom={pavlikCustom} size="xl" />
+            {/* Quick Hero Switcher for Inspecting All 4 Main Characters */}
+            <div className="w-full grid grid-cols-4 gap-1 bg-white/5 p-1 rounded-xl border border-white/10 mb-3">
+              {(
+                [
+                  { id: 'PAVLIK', label: 'Pavlík' },
+                  { id: 'MAPATA', label: 'Mapata' },
+                  { id: 'OHNIVAK', label: 'Ohnivák' },
+                  { id: 'HONZIK', label: 'Honzík' },
+                ] as const
+              ).map((hero) => (
+                <button
+                  key={hero.id}
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setPreviewHero(hero.id);
+                  }}
+                  className={`py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                    previewHero === hero.id
+                      ? 'bg-red-600 text-white shadow-sm'
+                      : 'text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  {hero.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Interactive 3D / 2D Hero Canvas Preview */}
+            <div className="relative w-full h-72 bg-[#090b0f] rounded-xl border border-white/10 flex items-center justify-center mb-6 shadow-2xl overflow-hidden">
+              {previewMode === '3D' ? (
+                <Character3DViewer
+                  pavlikCustom={pavlikCustom}
+                  mode="embedded"
+                  controlledSubject={previewHero}
+                />
+              ) : (
+                <div className="p-4 flex items-center justify-center">
+                  {previewHero === 'PAVLIK' && <NinjaPavlikArt custom={pavlikCustom} size="xl" />}
+                  {previewHero === 'MAPATA' && <MapataDragonArt size="xl" />}
+                  {previewHero === 'OHNIVAK' && <OhnivakDragonArt size="xl" />}
+                  {previewHero === 'HONZIK' && <HonzikDragonArt size="xl" />}
+                </div>
+              )}
             </div>
 
             {/* Selected Weapon Info Card */}
@@ -123,7 +228,7 @@ export const LobbyAndCustomization: React.FC<LobbyAndCustomizationProps> = ({
               <div className="space-y-1.5 pt-2">
                 <div className="flex items-center justify-between text-[11px] text-zinc-400">
                   <span>Poškození (Damage)</span>
-                  <span className="font-bold text-red-400">{selectedWeaponObj.damage}</span>
+                  <span className="font-bold text-red-400 tabular-nums">{selectedWeaponObj.damage}</span>
                 </div>
                 <div className="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
                   <div className="bg-red-600 h-full" style={{ width: `${selectedWeaponObj.damage}%` }} />
@@ -131,13 +236,30 @@ export const LobbyAndCustomization: React.FC<LobbyAndCustomizationProps> = ({
 
                 <div className="flex items-center justify-between text-[11px] text-zinc-400">
                   <span>Rychlost (Speed)</span>
-                  <span className="font-bold text-yellow-400">{selectedWeaponObj.speed}</span>
+                  <span className="font-bold text-yellow-400 tabular-nums">{selectedWeaponObj.speed}</span>
                 </div>
                 <div className="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
                   <div className="bg-yellow-500 h-full" style={{ width: `${selectedWeaponObj.speed}%` }} />
                 </div>
               </div>
             </div>
+
+            {appliedAvatars.PAVLIK && (
+              <div className="mt-4 w-full flex items-center gap-3 bg-white/5 border border-white/10 rounded-xl p-3">
+                <img
+                  src={appliedAvatars.PAVLIK}
+                  alt="Vygenerovaný avatar Ninja Pavlíka"
+                  referrerPolicy="no-referrer"
+                  className="w-12 h-12 rounded-lg object-cover border border-white/15 shrink-0"
+                />
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-white truncate">Aktivní Imagen Avatar</p>
+                  <p className="text-[11px] text-zinc-400 truncate">
+                    {pavlikCustom.suitColor} · {pavlikCustom.weapon}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Right: Customization Controls */}
@@ -277,6 +399,13 @@ export const LobbyAndCustomization: React.FC<LobbyAndCustomizationProps> = ({
                 ))}
               </div>
             </div>
+
+            {/* 4. DragonIconGenerator (Imagen Custom Avatar Generator) */}
+            <DragonIconGenerator
+              pavlikCustom={pavlikCustom}
+              appliedAvatars={appliedAvatars}
+              onApplyAvatar={handleApplyAvatar}
+            />
           </div>
         </div>
       )}
@@ -308,7 +437,16 @@ export const LobbyAndCustomization: React.FC<LobbyAndCustomizationProps> = ({
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <NinjaPavlikArt custom={pavlikCustom} size="sm" />
+                  {appliedAvatars.PAVLIK ? (
+                    <img
+                      src={appliedAvatars.PAVLIK}
+                      alt="Avatar Ninja Pavlík"
+                      referrerPolicy="no-referrer"
+                      className="w-16 h-16 rounded-xl object-cover border border-red-500/40 shrink-0"
+                    />
+                  ) : (
+                    <NinjaPavlikArt custom={pavlikCustom} size="sm" />
+                  )}
                   <div>
                     <h3 className="text-xl font-black text-white">Ninja Pavlík</h3>
                     <p className="text-xs text-zinc-400 mt-0.5">Lidský hrdina s zbraní {pavlikCustom.weapon}. Rychlost & technika.</p>
@@ -318,7 +456,7 @@ export const LobbyAndCustomization: React.FC<LobbyAndCustomizationProps> = ({
 
               <div className="bg-white/5 p-3 rounded-xl border border-white/10 space-y-1 text-xs">
                 <div className="flex justify-between text-zinc-300">
-                  <span>Zbroj:</span> <span className="text-red-400 font-bold">{pavlikCustom.suitColor}</span>
+                  <span>Oblek:</span> <span className="text-red-400 font-bold">{pavlikCustom.suitColor}</span>
                 </div>
                 <div className="flex justify-between text-zinc-300">
                   <span>Zbraň:</span> <span className="text-red-400 font-bold">{pavlikCustom.weapon}</span>
@@ -344,7 +482,16 @@ export const LobbyAndCustomization: React.FC<LobbyAndCustomizationProps> = ({
                   </button>
                 </div>
                 <div className="flex items-center gap-3">
-                  <MapataDragonArt size="sm" />
+                  {appliedAvatars.MAPATA ? (
+                    <img
+                      src={appliedAvatars.MAPATA}
+                      alt="Avatar Drak Mapata"
+                      referrerPolicy="no-referrer"
+                      className="w-16 h-16 rounded-xl object-cover border border-purple-500/40 shrink-0"
+                    />
+                  ) : (
+                    <MapataDragonArt size="sm" />
+                  )}
                   <div>
                     <h3 className="text-xl font-black text-white">Mapata</h3>
                     <p className="text-xs text-zinc-400 mt-0.5">Černý drak (Pomsta). Svítící bílé oči & škorpioní bodec.</p>
@@ -380,7 +527,16 @@ export const LobbyAndCustomization: React.FC<LobbyAndCustomizationProps> = ({
                   </button>
                 </div>
                 <div className="flex items-center gap-3">
-                  <OhnivakDragonArt size="sm" />
+                  {appliedAvatars.OHNIVAK ? (
+                    <img
+                      src={appliedAvatars.OHNIVAK}
+                      alt="Avatar Drak Ohnivák"
+                      referrerPolicy="no-referrer"
+                      className="w-16 h-16 rounded-xl object-cover border border-orange-500/40 shrink-0"
+                    />
+                  ) : (
+                    <OhnivakDragonArt size="sm" />
+                  )}
                   <div>
                     <h3 className="text-xl font-black text-white">Ohnivák</h3>
                     <p className="text-xs text-zinc-400 mt-0.5">Rudý drak jako Mars. Bílý hřeben ostnů & plamenný dech.</p>

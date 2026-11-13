@@ -1,48 +1,52 @@
 import React from 'react';
 import { soundEngine } from '../audio/soundEngine';
-import { Play, Settings, Film } from 'lucide-react';
+import { Play, Settings, Film, Box } from 'lucide-react';
+import { AllianceAndPortal3DScene } from './three/AllianceAndPortal3DScene';
 
 interface MainMenuProps {
   onStart: () => void;
   onSystem: () => void;
   onReplayCutscene: () => void;
+  onOpen3DShowcase: () => void;
 }
 
-export const MainMenu: React.FC<MainMenuProps> = ({ onStart, onSystem, onReplayCutscene }) => {
+export const MainMenu: React.FC<MainMenuProps> = ({
+  onStart,
+  onSystem,
+  onReplayCutscene,
+  onOpen3DShowcase,
+}) => {
   return (
     <div className="relative w-full h-full min-h-[500px] bg-[#050505] text-white flex flex-col items-center justify-center p-6 overflow-hidden select-none">
-      {/* Ambient Magma Atmosphere Gradients */}
-      <div className="absolute top-[-100px] left-[-100px] w-[500px] h-[500px] bg-red-900/20 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-100px] right-[-100px] w-[600px] h-[600px] bg-orange-900/10 rounded-full blur-[150px] pointer-events-none" />
-
-      {/* Floating Ember Particles simulation */}
-      <div className="absolute inset-0 opacity-40 pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-2 h-2 bg-red-500 rounded-full animate-ping" />
-        <div className="absolute top-2/3 right-1/3 w-1.5 h-1.5 bg-orange-500 rounded-full animate-pulse" />
-        <div className="absolute bottom-1/4 left-1/3 w-2 h-2 bg-red-600 rounded-full animate-ping duration-1000" />
+      {/* Live 3D Obsidian Dragon Egg Pedestal Backdrop */}
+      <div className="absolute inset-0 z-0 opacity-70 pointer-events-none">
+        <AllianceAndPortal3DScene mode="MAIN_MENU_BG" />
       </div>
 
+      {/* Vignette Scrim */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/75 z-[1] pointer-events-none" />
+
       {/* Title & Logo */}
-      <div className="z-10 text-center mb-12 animate-fade-in">
+      <div className="z-10 text-center mb-10 animate-fade-in">
         <div className="relative inline-block">
-          <h1 className="text-6xl sm:text-8xl font-black italic tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-red-600 drop-shadow-[0_10px_10px_rgba(255,46,0,0.3)] uppercase font-serif">
+          <h1 className="text-6xl sm:text-8xl font-black italic tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-red-600 drop-shadow-[0_10px_10px_rgba(255,46,0,0.4)] uppercase font-serif">
             Dragon Egg
           </h1>
         </div>
-        <p className="mt-3 text-zinc-400 tracking-[0.5em] text-xs uppercase font-mono">
-          Midnight Abduction • Temná dračí legenda
+        <p className="mt-3 text-zinc-300 tracking-[0.5em] text-xs uppercase font-mono">
+          Midnight Abduction • Temná 3D dračí legenda
         </p>
       </div>
 
-      {/* Menu Options (Frosted Glass Buttons) */}
-      <div className="z-10 flex flex-col gap-5 w-64">
+      {/* Menu Options */}
+      <div className="z-10 flex flex-col gap-4 w-72">
         <button
           onClick={() => {
             soundEngine.playClick();
             soundEngine.playRandomDragonSound();
             onStart();
           }}
-          className="group relative px-12 py-4 bg-white/5 border border-white/10 backdrop-blur-md rounded-sm overflow-hidden transition-all hover:bg-red-600/20 flex items-center justify-center gap-3"
+          className="group relative px-10 py-4 bg-black/80 border border-white/15 rounded-sm overflow-hidden transition-all hover:bg-red-700/60 flex items-center justify-center gap-3 cursor-pointer"
         >
           <div className="absolute inset-0 w-1 bg-red-600 transition-all group-hover:w-full opacity-30" />
           <Play className="w-5 h-5 text-red-500 relative z-10" />
@@ -55,9 +59,23 @@ export const MainMenu: React.FC<MainMenuProps> = ({ onStart, onSystem, onReplayC
           onClick={() => {
             soundEngine.playClick();
             soundEngine.playRandomDragonSound();
+            onOpen3DShowcase();
+          }}
+          className="group relative px-8 py-3.5 bg-red-950/80 border border-red-500/45 rounded-sm overflow-hidden transition-all hover:bg-red-700/70 flex items-center justify-center gap-3 text-red-100 hover:text-white cursor-pointer"
+        >
+          <Box className="w-5 h-5 text-red-400 relative z-10" />
+          <span className="relative z-10 text-sm font-semibold uppercase tracking-[0.25em] whitespace-nowrap">
+            3D Svět &amp; Postavy
+          </span>
+        </button>
+
+        <button
+          onClick={() => {
+            soundEngine.playClick();
+            soundEngine.playRandomDragonSound();
             onSystem();
           }}
-          className="group relative px-12 py-4 bg-white/5 border border-white/10 backdrop-blur-md rounded-sm overflow-hidden transition-all hover:bg-white/10 flex items-center justify-center gap-3 text-zinc-400 hover:text-white"
+          className="group relative px-10 py-3.5 bg-black/80 border border-white/15 rounded-sm overflow-hidden transition-all hover:bg-zinc-900 flex items-center justify-center gap-3 text-zinc-300 hover:text-white cursor-pointer"
         >
           <Settings className="w-5 h-5 group-hover:rotate-45 transition relative z-10" />
           <span className="relative z-10 text-xl font-light uppercase tracking-[0.4em]">
@@ -73,7 +91,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({ onStart, onSystem, onReplayC
               window.close();
             }
           }}
-          className="group relative px-12 py-4 bg-white/5 border border-white/10 backdrop-blur-md rounded-sm overflow-hidden transition-all hover:bg-red-950/40 flex items-center justify-center gap-3 text-red-400/80 hover:text-red-300"
+          className="group relative px-10 py-3.5 bg-black/80 border border-white/15 rounded-sm overflow-hidden transition-all hover:bg-red-950/80 flex items-center justify-center gap-3 text-red-400/90 hover:text-red-300 cursor-pointer"
         >
           <span className="relative z-10 text-xl font-light uppercase tracking-[0.4em]">
             End
@@ -86,7 +104,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({ onStart, onSystem, onReplayC
             soundEngine.playRandomDragonSound();
             onReplayCutscene();
           }}
-          className="mt-2 flex items-center justify-center gap-2 text-xs text-zinc-500 hover:text-red-400 tracking-[0.2em] uppercase font-mono transition"
+          className="mt-1 flex items-center justify-center gap-2 text-xs text-zinc-400 hover:text-red-400 tracking-[0.2em] uppercase font-mono transition cursor-pointer"
         >
           <Film className="w-4 h-4" />
           <span>Přehrát úvodní scénu</span>
@@ -94,7 +112,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({ onStart, onSystem, onReplayC
       </div>
 
       {/* Footer info */}
-      <div className="absolute bottom-4 text-center text-[10px] text-zinc-600 font-mono tracking-widest uppercase">
+      <div className="z-10 absolute bottom-4 text-center text-[10px] text-zinc-500 font-mono tracking-widest uppercase">
         ÚNOS PŮLNOC • 9 RUDÝCH RYTÍŘŮ • DRAK MAPATA • PRA PRAPRALES
       </div>
     </div>
